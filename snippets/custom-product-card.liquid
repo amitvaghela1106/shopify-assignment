@@ -1,0 +1,67 @@
+{% assign variant = product.selected_or_first_available_variant %}
+
+{% assign color = '' %}
+{% assign size = '' %}
+
+{% for option in product.options_with_values %}
+
+  {% if option.name == 'Color' %}
+    {% assign index = forloop.index0 %}
+    {% assign color = variant.options[index] %}
+  {% endif %}
+
+  {% if option.name == 'Size' %}
+    {% assign index = forloop.index0 %}
+    {% assign size = variant.options[index] %}
+  {% endif %}
+
+{% endfor %}
+
+<div
+    class="product-card"
+    data-color="{{ color | downcase }}"
+    data-size="{{ size | downcase }}"
+    data-price="{{ variant.price }}"
+    data-title="{{ product.title | downcase }}"
+    >
+
+    <a href="{{ product.url }}">
+
+        {% if product.featured_image %}
+
+            {{
+                product.featured_image
+                | image_url: width: 500
+                | image_tag
+            }}
+
+        {% endif %}
+
+    </a>
+
+
+    <div class="product-card-content">
+        <h3>
+
+            <a href="{{ product.url }}">
+
+                {{ product.title }}
+
+            </a>
+
+        </h3>
+
+        <p>{{ variant.price | money }}</p>
+        <form class="ajax-add-to-cart">
+        <input type="hidden" name="id"value="{{ product.selected_or_first_available_variant.id }}">
+            {% if product.available %}
+                <button type="submit" class="ajax-cart-btn add-to-cart-bt">
+                    <span class="btn-text">Add To Cart</span>
+                    <span class="btn-loader" style="display:none;">Adding...</span>
+                </button>
+            {% endif %}
+
+        </form>
+    </div>
+
+</div>

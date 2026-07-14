@@ -1,0 +1,178 @@
+{{ 'collection-filter.css' | asset_url | stylesheet_tag }}
+{{ 'collection-filter.js' | asset_url | script_tag }}
+
+{% assign collection = collections[section.settings.collection] %}
+
+<section class="custom-filter-collection page-width" id="shopify-section-{{ section.id }}"data-collection="{{ collection.handle }}">
+
+
+<div class="section-header">
+
+    <h2>{{ section.settings.heading }}</h2>
+
+    <p id="product-count">
+
+        Showing {{ collection.products.size }} Products
+
+    </p>
+
+</div>
+
+  <div class="collection-layout">
+        <aside class="filter-sidebar" id="CollectionFilters">
+                <h4>Sort By</h4>
+
+                    <select id="sort-products">
+
+                        <option value="">Featured</option>
+
+                        <option value="price-asc">
+                            Price Low to High
+                        </option>
+
+                        <option value="price-desc">
+                            Price High to Low
+                        </option>
+
+                      <option value="title-asc">
+                            Name: A - Z
+                        </option>
+
+                        <option value="title-desc">
+                            Name: Z - A
+                        </option>
+
+                    </select>
+
+                <h3>Filters</h3>
+
+                <h4>Color</h4>
+
+                <div class="filter-group">
+
+                    {% assign colors = "" %}
+
+                    {% for product in collection.products %}
+
+                        {% for option in product.options_with_values %}
+
+                            {% if option.name == "Color" %}
+
+                                {% for value in option.values %}
+
+                                    {% unless colors contains value %}
+
+                                            <label>
+
+                                            <input
+                                            type="checkbox"
+                                            class="color-filter"
+                                            value="{{ value }}">
+
+                                            {{ value }}
+
+                                            </label>
+
+                                    {% assign colors = colors | append:value | append:"," %}
+
+                                    {% endunless %}
+
+                                {% endfor %}
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    {% endfor %}
+                </div>
+                <h4>Size</h4>
+
+                <div class="filter-group">
+
+                        {% assign sizes = "" %}
+
+                        {% for product in collection.products %}
+
+                        {% for option in product.options_with_values %}
+
+                            {% if option.name == "Size" %}
+
+                            {% for value in option.values %}
+
+                                {% unless sizes contains value %}
+
+                                <label>
+
+                                    <input
+                                    type="checkbox"
+                                    class="size-filter"
+                                    value="{{ value }}">
+
+                                    {{ value }}
+
+                                </label>
+
+                                {% assign sizes = sizes | append:value | append:"," %}
+
+                                {% endunless %}
+
+                            {% endfor %}
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                        {% endfor %}
+                </div>
+                <button id="clear-filters">
+                    Clear Filters
+                </button>
+
+        </aside>
+
+        <div class="product-grid" id="ProductGrid">
+
+            {% if collection %}
+
+                {% for product in collection.products %}
+
+                {% render 'custom-product-card', product: product %}
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>No Collection Found</p>
+
+            {% endif %}
+            <p id="no-product" style="display:none;">
+                No Products Found
+            </p>
+          </div>
+
+  </div>
+
+</section>
+{% schema %}
+{
+  "name":"Custom Filter Collection",
+  "settings":[
+    {
+      "type":"text",
+      "id":"heading",
+      "label":"Heading",
+      "default":"Collection Products"
+    },
+    {
+      "type":"collection",
+      "id":"collection",
+      "label":"Select Collection"
+    }
+  ],
+  "presets":[
+    {
+      "name":"Custom Filter Collection"
+    }
+  ]
+}
+{% endschema %}
